@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Calculadora Espacial · Nebulosa Cósmica</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: #000000;
+}
+
+/* ========== ESPAÇO ANIMADO ========== */
+.space-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 30% 40%, #0a0a2a, #000000);
+}
+
+/* Estrelas cintilantes */
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkleStar linear infinite;
+    box-shadow: 0 0 4px rgba(255,255,200,0.6);
+}
+
+@keyframes twinkleStar {
+    0% { opacity: 0; transform: scale(0.3);}
+    40% { opacity: 1; transform: scale(1);}
+    100% { opacity: 0; transform: scale(0.3);}
+}
+
+/* Estrelas cadentes */
+.shooting-star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: linear-gradient(90deg, white, rgba(255,255,255,0));
+    border-radius: 50%;
+    box-shadow: 0 0 8px white;
+    animation: shoot linear forwards;
+    pointer-events: none;
+}
+
+@keyframes shoot {
+    0% {
+        transform: translateX(0) translateY(0);
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(-300px) translateY(200px);
+        opacity: 0;
+    }
+}
+
+/* Planetas flutuantes */
+.planet {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: floatPlanet 20s infinite alternate ease-in-out;
+    box-shadow: 0 0 30px rgba(255,200,100,0.3);
+}
+
+.planet::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 35%, rgba(255,255,200,0.4), rgba(0,0,0,0.2));
+}
+
+@keyframes floatPlanet {
+    0% { transform: translate(0, 0) rotate(0deg);}
+    100% { transform: translate(40px, -30px) rotate(5deg);}
+}
+
+/* Nebulosa giratória */
+.nebula {
+    position: absolute;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(80,60,200,0.15), rgba(200,80,150,0.08), transparent);
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: nebulaSpin 35s infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes nebulaSpin {
+    0% { transform: scale(1) rotate(0deg); opacity: 0.5;}
+    100% { transform: scale(1.4) rotate(10deg); opacity: 0.9;}
+}
+
+/* Anéis de saturno decorativos */
+.ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(255,200,100,0.3);
+    transform: rotateX(70deg);
+    animation: ringPulse 6s infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes ringPulse {
+    0% { opacity: 0.3; transform: rotateX(70deg) scale(1);}
+    100% { opacity: 0.7; transform: rotateX(70deg) scale(1.08);}
+}
+
+/* Partículas de poeira cósmica */
+.dust {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: rgba(255,220,150,0.6);
+    border-radius: 50%;
+    animation: dustDrift 8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes dustDrift {
+    0% { transform: translate(0, 0); opacity: 0;}
+    50% { opacity: 0.8;}
+    100% { transform: translate(-80px, -60px); opacity: 0;}
+}
+
+/* ========== CALCULADORA PROFISSIONAL ========== */
+.calculadora {
+    width: 400px;
+    padding: 30px 25px;
+    border-radius: 56px;
+    background: rgba(5, 5, 20, 0.55);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.12), 0 0 30px rgba(0,150,255,0.3);
+    z-index: 10;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(0, 200, 255, 0.2);
+}
+
+.calculadora:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 35px 65px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,255,255,0.3), 0 0 40px rgba(0,150,255,0.4);
+}
+
+/* Relógio estelar */
+.relogio {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    margin-bottom: 20px;
+    font-family: 'Courier New', 'Monaco', monospace;
+    background: linear-gradient(135deg, #aaddff, #4a9eff, #00c8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(0,160,255,0.6);
+    backdrop-filter: blur(4px);
+}
+
+/* Display LCD espacial */
+#display {
+    width: 100%;
+    height: 90px;
+    border: none;
+    border-radius: 32px;
+    margin-bottom: 28px;
+    padding: 20px 20px;
+    font-size: 36px;
+    font-weight: 600;
+    text-align: right;
+    background: rgba(0, 0, 10, 0.85);
+    color: #00f7ff;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.6), 0 0 0 2px rgba(0,255,255,0.3), 0 0 15px rgba(0,200,255,0.2);
+    letter-spacing: 2px;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+    font-family: 'Courier New', monospace;
+}
+
+#display:focus {
+    outline: none;
+    box-shadow: inset 0 6px 14px rgba(0,0,0,0.7), 0 0 0 2px #0ff, 0 0 25px cyan;
+}
+
+/* Grade de botões futurista */
+.botoes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+button {
+    height: 72px;
+    border: none;
+    border-radius: 32px;
+    font-size: 26px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+    background: rgba(12, 12, 35, 0.75);
+    color: white;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    border: 1px solid rgba(0, 255, 255, 0.2);
+    font-family: 'Segoe UI', system-ui;
+}
+
+button:hover {
+    transform: translateY(-4px) scale(1.02);
+    background: rgba(30, 40, 80, 0.85);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.5), 0 0 12px rgba(0,200,255,0.4);
+    border-color: rgba(0, 255, 255, 0.6);
+}
+
+button:active {
+    transform: translateY(2px);
+    transition: 0.02s;
+}
+
+.operador {
+    background: linear-gradient(135deg, #ff7e2e, #ff4d00);
+    color: white;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(255,80,0,0.4);
+    border: none;
+}
+
+.operador:hover {
+    background: linear-gradient(135deg, #ff9544, #ff6618);
+    box-shadow: 0 8px 22px rgba(255,80,0,0.6);
+}
+
+.igual {
+    background: linear-gradient(135deg, #00d4aa, #00997a);
+    box-shadow: 0 6px 18px rgba(0,200,150,0.5);
+}
+
+.igual:hover {
+    background: linear-gradient(135deg, #00ffcc, #00c49a);
+    box-shadow: 0 8px 25px rgba(0,255,180,0.7);
+}
+
+.limpar {
+    background: linear-gradient(135deg, #e64545, #bb2a2a);
+    box-shadow: 0 6px 16px rgba(220,50,50,0.4);
+}
+
+.limpar:hover {
+    background: linear-gradient(135deg, #ff5e5e, #d43b3b);
+    box-shadow: 0 8px 22px rgba(255,60,60,0.6);
+}
+
+/* Mensagem cósmica */
+.space-quote {
+    position: absolute;
+    bottom: 18px;
+    left: 18px;
+    font-size: 11px;
+    color: rgba(150, 200, 255, 0.5);
+    font-style: italic;
+    z-index: 10;
+    background: rgba(0,0,0,0.4);
+    padding: 5px 14px;
+    border-radius: 40px;
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    font-family: monospace;
+    letter-spacing: 1px;
+}
+
+/* Responsivo */
+@media (max-width: 480px) {
+    .calculadora {
+        width: 92%;
+        padding: 22px 18px;
+    }
+    button {
+        height: 62px;
+        font-size: 22px;
+    }
+    .relogio {
+        font-size: 34px;
+    }
+    #display {
+        font-size: 30px;
+        height: 80px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="space-bg" id="spaceBg"></div>
+<div class="space-quote">🌌 ⋆｡°✩ SISTEMA CÓSMICO ATIVO ✩°｡⋆</div>
+
+<div class="calculadora">
+    <div class="relogio" id="relogio">--:--:--</div>
+    <input type="text" id="display" disabled readonly>
+    <div class="botoes">
+        <button class="limpar" onclick="limpar()">C</button>
+        <button onclick="adicionar('(')">(</button>
+        <button onclick="adicionar(')')">)</button>
+        <button class="operador" onclick="adicionar('/')">÷</button>
+
+        <button onclick="adicionar('7')">7</button>
+        <button onclick="adicionar('8')">8</button>
+        <button onclick="adicionar('9')">9</button>
+        <button class="operador" onclick="adicionar('*')">×</button>
+
+        <button onclick="adicionar('4')">4</button>
+        <button onclick="adicionar('5')">5</button>
+        <button onclick="adicionar('6')">6</button>
+        <button class="operador" onclick="adicionar('-')">−</button>
+
+        <button onclick="adicionar('1')">1</button>
+        <button onclick="adicionar('2')">2</button>
+        <button onclick="adicionar('3')">3</button>
+        <button class="operador" onclick="adicionar('+')">+</button>
+
+        <button onclick="adicionar('0')">0</button>
+        <button onclick="adicionar('.')">.</button>
+        <button onclick="apagar()" style="font-size: 30px;">⌫</button>
+        <button class="igual" onclick="calcular()">=</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById("display");
+
+    // ========== FUNÇÕES DA CALCULADORA ==========
+    function adicionar(valor) {
+        if (display.value === "Erro" || display.value === "Infinity" || display.value === "NaN") {
+            limpar();
+        }
+        display.value += valor;
+    }
+
+    function limpar() {
+        display.value = "";
+    }
+
+    function apagar() {
+        if (display.value === "Erro" || display.value === "Infinity" || display.value === "NaN") {
+            limpar();
+        } else {
+            display.value = display.value.slice(0, -1);
+        }
+    }
+
+    function calcular() {
+        let expr = display.value;
+        if (!expr.trim()) return;
+        try {
+            let calculoExpr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+            let resultado = eval(calculoExpr);
+            
+            if (!isFinite(resultado)) {
+                display.value = "⚡∞⚡";
+                setTimeout(() => { if (display.value === "⚡∞⚡") limpar(); }, 1300);
+                return;
+            }
+            if (typeof resultado === 'number' && resultado.toString().length > 14) {
+                resultado = parseFloat(resultado.toFixed(10));
+            }
+            display.value = resultado;
+        } catch (e) {
+            display.value = "🌌 ERRO 🌌";
+            setTimeout(() => { if (display.value === "🌌 ERRO 🌌") limpar(); }, 1200);
+        }
+    }
+
+    // Relógio
+    function atualizarRelogio() {
+        const agora = new Date();
+        let h = String(agora.getHours()).padStart(2, '0');
+        let m = String(agora.getMinutes()).padStart(2, '0');
+        let s = String(agora.getSeconds()).padStart(2, '0');
+        document.getElementById("relogio").innerHTML = `${h}:${m}:${s}`;
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // ========== CRIAÇÃO DO FUNDO ESPACIAL DINÂMICO ==========
+    
+    // Criar estrelas fixas com brilho variável
+    function createFixedStars() {
+        for (let i = 0; i < 250; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = Math.random() * 4 + 1.5 + 's';
+            star.style.animationDelay = Math.random() * 8 + 's';
+            star.style.background = `rgba(255, 245, 200, ${Math.random() * 0.7 + 0.3})`;
+            document.getElementById('spaceBg').appendChild(star);
+        }
+    }
+    
+    // Estrelas cadentes
+    function createShootingStar() {
+        const star = document.createElement('div');
+        star.classList.add('shooting-star');
+        const startX = Math.random() * 80 + 10;
+        const startY = Math.random() * 40;
+        star.style.left = startX + '%';
+        star.style.top = startY + '%';
+        star.style.width = Math.random() * 4 + 2 + 'px';
+        star.style.height = '2px';
+        star.style.animationDuration = Math.random() * 1.5 + 1 + 's';
+        document.getElementById('spaceBg').appendChild(star);
+        setTimeout(() => star.remove(), 2500);
+    }
+    
+    // Planetas coloridos
+    function createPlanet() {
+        const planet = document.createElement('div');
+        planet.classList.add('planet');
+        const size = Math.random() * 70 + 25;
+        planet.style.width = size + 'px';
+        planet.style.height = size + 'px';
+        planet.style.left = Math.random() * 90 + '%';
+        planet.style.top = Math.random() * 80 + '%';
+        
+        const colors = [
+            'radial-gradient(circle at 35% 30%, #ff9966, #ff5e62)',
+            'radial-gradient(circle at 40% 35%, #a6c1ff, #3a6ea5)',
+            'radial-gradient(circle at 30% 40%, #f9ca7f, #f5a65b)',
+            'radial-gradient(circle at 45% 35%, #b9fbc0, #3b8d6e)',
+            'radial-gradient(circle at 35% 40%, #d4afed, #8e6bc0)'
+        ];
+        planet.style.background = colors[Math.floor(Math.random() * colors.length)];
+        planet.style.boxShadow = '0 0 40px rgba(255,180,80,0.3)';
+        planet.style.animationDuration = Math.random() * 20 + 15 + 's';
+        document.getElementById('spaceBg').appendChild(planet);
+        
+        // Anel para alguns planetas
+        if (Math.random() > 0.6) {
+            const ring = document.createElement('div');
+            ring.classList.add('ring');
+            ring.style.width = (size + 15) + 'px';
+            ring.style.height = (size + 15) + 'px';
+            ring.style.left = parseFloat(planet.style.left) - 7.5 + '%';
+            ring.style.top = parseFloat(planet.style.top) - 7.5 + '%';
+            ring.style.position = 'absolute';
+            ring.style.border = '2px solid rgba(255,200,120,0.5)';
+            ring.style.borderRadius = '50%';
+            ring.style.transform = 'rotateX(70deg)';
+            ring.style.animation = 'ringPulse 5s infinite alternate';
+            document.getElementById('spaceBg').appendChild(ring);
+            setTimeout(() => ring.remove(), 25000);
+        }
+        
+        setTimeout(() => planet.remove(), 28000);
+    }
+    
+    // Nebulosas flutuantes
+    function createNebula() {
+        const nebula = document.createElement('div');
+        nebula.classList.add('nebula');
+        nebula.style.width = Math.random() * 400 + 200 + 'px';
+        nebula.style.height = Math.random() * 300 + 200 + 'px';
+        nebula.style.left = Math.random() * 100 + '%';
+        nebula.style.top = Math.random() * 100 + '%';
+        nebula.style.background = `radial-gradient(ellipse, rgba(${100 + Math.random() * 100}, ${50 + Math.random() * 70}, ${150 + Math.random() * 105}, 0.2), rgba(50,20,80,0.05))`;
+        nebula.style.filter = 'blur(45px)';
+        nebula.style.animation = 'nebulaSpin 40s infinite alternate';
+        document.getElementById('spaceBg').appendChild(nebula);
+        setTimeout(() => nebula.remove(), 35000);
+    }
+    
+    // Poeira cósmica
+    function createDust() {
+        const dust = document.createElement('div');
+        dust.classList.add('dust');
+        dust.style.width = Math.random() * 3 + 1 + 'px';
+        dust.style.height = dust.style.width;
+        dust.style.left = Math.random() * 100 + '%';
+        dust.style.top = Math.random() * 100 + '%';
+        dust.style.animationDuration = Math.random() * 6 + 3 + 's';
+        dust.style.animationDelay = Math.random() * 3 + 's';
+        document.getElementById('spaceBg').appendChild(dust);
+        setTimeout(() => dust.remove(), 9000);
+    }
+    
+    // Inicializar estrelas fixas
+    createFixedStars();
+    
+    // Adicionar elementos dinâmicos em intervalos
+    setInterval(() => {
+        createShootingStar();
+    }, 4000);
+    
+    setInterval(() => {
+        if (document.querySelectorAll('.planet').length < 5) {
+            createPlanet();
+        }
+    }, 7000);
+    
+    setInterval(() => {
+        if (document.querySelectorAll('.nebula').length < 3) {
+            createNebula();
+        }
+    }, 12000);
+    
+    setInterval(() => {
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => createDust(), i * 200);
+        }
+    }, 3000);
+    
+    // Criar alguns planetas iniciais
+    setTimeout(() => createPlanet(), 500);
+    setTimeout(() => createPlanet(), 2000);
+    setTimeout(() => createNebula(), 1000);
+    
+    // Gradiente dinâmico do espaço (movimento lento da nebulosa de fundo)
+    let hue = 220;
+    setInterval(() => {
+        hue = (hue + 0.15) % 360;
+        const spaceDiv = document.querySelector('.space-bg');
+        if (spaceDiv) {
+            spaceDiv.style.background = `radial-gradient(ellipse at 40% 50%, hsl(${hue}, 60%, 8%), hsl(${hue + 40}, 55%, 3%), #000000)`;
+        }
+    }, 180);
+    
+    // Efeitos interativos nos botões
+    const allBtns = document.querySelectorAll('button');
+    allBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const disp = document.getElementById('display');
+            disp.style.transform = 'scale(0.98)';
+            setTimeout(() => { if(disp) disp.style.transform = ''; }, 100);
+            btn.style.filter = 'brightness(1.3)';
+            setTimeout(() => { btn.style.filter = ''; }, 120);
+        });
+    });
+    
+    // Teclado virtual suporte
+    document.getElementById('display').addEventListener('keydown', (e) => {
+        e.preventDefault();
+    });
+    
+    window.addEventListener('keydown', (e) => {
+        const key = e.key;
+        const nums = ['0','1','2','3','4','5','6','7','8','9','.'];
+        const ops = ['+','-','*','/'];
+        if (nums.includes(key)) {
+            e.preventDefault();
+            adicionar(key);
+        } else if (ops.includes(key)) {
+            e.preventDefault();
+            adicionar(key === '*' ? '*' : key);
+        } else if (key === 'Enter' || key === '=') {
+            e.preventDefault();
+            calcular();
+        } else if (key === 'Backspace') {
+            e.preventDefault();
+            apagar();
+        } else if (key === 'Escape' || key === 'c' || key === 'C') {
+            e.preventDefault();
+            limpar();
+        } else if (key === '(') {
+            e.preventDefault();
+            adicionar('(');
+        } else if (key === ')') {
+            e.preventDefault();
+            adicionar(')');
+        }
+    });
+    
+    console.log("🚀✨ CALCULADORA ESPACIAL ATIVADA — NEBULOSA EM ÓRBITA ✨🌌");
+</script>
+</body>
+</html>
